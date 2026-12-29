@@ -18,6 +18,10 @@ document.addEventListener('DOMContentLoaded', function () {
     document.querySelector('#pause').addEventListener('click', pauseTimer);
     document.querySelector('#resume').addEventListener('click', resumeTimer);
     document.querySelector('#restart').addEventListener('click', restartTimer);
+    document.querySelector('#chk-focus-mode').addEventListener('change', toggleFocusMode);
+    document.querySelector('#focus-confirm-cancel').addEventListener('click', cancelFocusConfirm);
+    document.querySelector('#focus-confirm-pause').addEventListener('click', confirmPause);
+    document.addEventListener('keydown', handleKeydown);
 });
 
 function show(section)
@@ -40,10 +44,14 @@ async function load()
     hide("settings");
     hide("modify");
     hide("resume");
+    hide("focus-confirm");
+    hide("focus-indicator");
     editing = false;
 
     // if timer is paused, show resume button and hide pause button
     const state = await callBg({action: 'getState'});
+    loadFocusMode(state);
+
     if (state && state.pauseDate)
     {
         showInline("resume");
@@ -56,7 +64,7 @@ async function load()
             document.getElementById("s"+i).textContent = localStorage[i];
 
     // if timer is off, show settings
-    if (!state.alarmDate && !state.setDate)
+    if (!state || (!state.alarmDate && !state.setDate))
     {
         show("settings");
         hide("display");
@@ -65,9 +73,41 @@ async function load()
     else
     {
         show("display");
+        updateFocusIndicator();
         refreshDisplay();
         show("modify");
     }
+}
+
+function loadFocusMode(state)
+{
+    var stored = localStorage.getItem('focusMode');
+    var enabled = stored !== null ? stored === 'true' : !!(state && state.focusMode);
+    document.getElementById('chk-focus-mode').checked = enabled;
+    localStorage.setItem('focusMode', enabled ? 'true' : 'false');
+    if (state && !!state.focusMode !== enabled)
+        callBg({action: 'setFocusMode', enabled: enabled});
+}
+
+function toggleFocusMode()
+{
+    var enabled = isFocusModeEnabled();
+    localStorage.setItem('focusMode', enabled ? 'true' : 'false');
+    callBg({action: 'setFocusMode', enabled: enabled});
+}
+
+function isFocusModeEnabled()
+{
+    var checkbox = document.getElementById('chk-focus-mode');
+    return !!(checkbox && checkbox.checked);
+}
+
+function updateFocusIndicator()
+{
+    if (isFocusModeEnabled())
+        show("focus-indicator");
+    else
+        hide("focus-indicator");
 }
 
 function getChoice()
@@ -161,8 +201,12 @@ async function setTimer()
             await callBg({action: 'startStopwatch', millis: 0});
         }
         hide("settings");
+        hide("focus-confirm");
+        hide("resume");
+        showInline("pause");
         show("modify");
         show("display");
+        updateFocusIndicator();
         refreshDisplay();
     }
     else
@@ -188,7 +232,18 @@ function isValid(amt)
 async function refreshDisplay()
 {
     const disp = await callBg({action: 'getDisplay'});
-    if(disp && disp.stopwatchMode)
+    if (!disp || (!disp.stopwatchMode && disp.timeLeftString === null))
+    {
+        clearTimeout(refreshDisplayTimeout);
+        hide("focus-confirm");
+        hide("focus-indicator");
+        hide("display");
+        hide("modify");
+        show("settings");
+        return;
+    }
+
+    if(disp.stopwatchMode)
     {
         document.getElementById("bar").textContent = disp.timePassedString || '';
         document.getElementById("bar").style.width = "100%";
@@ -198,6 +253,8 @@ async function refreshDisplay()
         const percent = disp ? disp.percent : 0;
         if(percent < 15)
             document.getElementById("bar").style.color = "grey";
+        else
+            document.getElementById("bar").style.color = "";
         document.getElementById("bar").textContent = disp.timeLeftString || '';
         document.getElementById("bar").style.width = percent + "%";
     }
@@ -207,14 +264,72 @@ async function refreshDisplay()
 
 function pauseTimer()
 {
+    if (isFocusModeEnabled())
+    {
+        openFocusConfirm();
+        return;
+    }
+
+    executePause();
+}
+
+function executePause()
+{
+    hide("focus-confirm");
+    show("modify");
     hide("pause");
     showInline("resume");
     callBg({action: 'pause'});
     clearTimeout(refreshDisplayTimeout);
 }
 
+function openFocusConfirm()
+{
+    hide("modify");
+    show("focus-confirm");
+    document.getElementById("focus-confirm-cancel").focus();
+}
+
+function cancelFocusConfirm()
+{
+    hide("focus-confirm");
+    show("modify");
+}
+
+async function confirmPause()
+{
+    const state = await callBg({action: 'getState'});
+    if (!state || (!state.alarmDate && !state.setDate))
+    {
+        hide("focus-confirm");
+        hide("focus-indicator");
+        hide("display");
+        hide("modify");
+        show("settings");
+        return;
+    }
+
+    executePause();
+}
+
+function handleKeydown(event)
+{
+    if (event.key === 'Escape' && isFocusConfirmVisible())
+    {
+        event.preventDefault();
+        cancelFocusConfirm();
+    }
+}
+
+function isFocusConfirmVisible()
+{
+    var dialog = document.getElementById("focus-confirm");
+    return !!(dialog && dialog.style.display !== "none" && dialog.style.display !== "");
+}
+
 function resumeTimer()
 {
+    hide("focus-confirm");
     hide("resume");
     showInline("pause");
     refreshDisplay();
@@ -223,6 +338,7 @@ function resumeTimer()
 
 function restartTimer()
 {
+    hide("focus-confirm");
     hide("resume");
     showInline("pause");
     refreshDisplay();
@@ -233,6 +349,8 @@ function cancel()
 {
     clearTimeout(refreshDisplayTimeout);
     callBg({action: 'turnOff'});
+    hide("focus-confirm");
+    hide("focus-indicator");
     hide("display");
     show("settings");
     hide("modify");
