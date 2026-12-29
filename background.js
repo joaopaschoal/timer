@@ -6,6 +6,27 @@ let intervalRefreshText;
 let setDate;
 let pauseDate;
 let alarmDate;
+let focusMode = false;
+
+try {
+    if (chrome.storage && chrome.storage.local) {
+        chrome.storage.local.get(['focusMode'], function(result) {
+            if (result && typeof result.focusMode === 'boolean') {
+                focusMode = result.focusMode;
+            }
+        });
+    }
+} catch(e) {}
+
+function setFocusMode(enabled)
+{
+    focusMode = !!enabled;
+    try {
+        if (chrome.storage && chrome.storage.local) {
+            chrome.storage.local.set({focusMode: focusMode});
+        }
+    } catch(e) {}
+}
 
 const greenColor = [76, 187, 23, 255];
 const yellowColor = [250, 150, 0, 255];
@@ -246,8 +267,13 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
                     setDate: setDate ? setDate.getTime() : null,
                     pauseDate: pauseDate ? pauseDate.getTime() : null,
                     interval: interval || 0,
-                    stopwatchMode: !!stopwatchMode
+                    stopwatchMode: !!stopwatchMode,
+                    focusMode: !!focusMode
                 });
+                break;
+            case 'setFocusMode':
+                setFocusMode(msg.enabled);
+                sendResponse({ok:true, focusMode: !!focusMode});
                 break;
             case 'getDisplay':
                 sendResponse({
