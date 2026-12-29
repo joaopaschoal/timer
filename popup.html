@@ -2,148 +2,183 @@
 <html lang="pt-BR">
 
 <head>
-<meta charset="UTF-8">
-<script src="popup.js"></script>
-<link href="lib/bootstrap.min.css" rel="stylesheet" media="screen">
+    <meta charset="UTF-8">
+    <script src="popup.js"></script>
+    <link href="lib/bootstrap.min.css" rel="stylesheet" media="screen">
 
-<style>
-body {min-width: 270px;}
-#display, #settings {margin-top: 4px;}
-#modify {margin-bottom: 4px;}
-#settings hr {margin-top: 8px; margin-bottom: 8px;}
-#focus-indicator {margin-bottom: 6px; text-align: center; display: none;}
-#focus-confirm {margin-bottom: 6px; display: none;}
-.focus-dialog {
-    border: 1px solid #f0ad4e;
-    border-radius: 4px;
-    background-color: #fff;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-    overflow: hidden;
-}
-.focus-dialog-header {
-    background-color: #fcf8e3;
-    border-bottom: 1px solid #fbeed5;
-    color: #8a6d3b;
-    padding: 8px 10px;
-    font-size: 13px;
-    line-height: 18px;
-}
-.focus-dialog-header i {
-    margin-right: 4px;
-    vertical-align: text-top;
-}
-.focus-dialog-body {
-    padding: 10px;
-    font-size: 12.5px;
-    line-height: 18px;
-    color: #333;
-}
-.focus-dialog-body p {
-    margin: 0;
-}
-.focus-dialog-footer {
-    background-color: #f5f5f5;
-    border-top: 1px solid #e5e5e5;
-    padding: 8px 10px;
-    text-align: right;
-}
-.focus-dialog-footer .btn + .btn {
-    margin-left: 6px;
-}
-</style>
+    <style>
+        body {
+            min-width: 270px;
+        }
+
+        #display,
+        #settings {
+            margin-top: 4px;
+        }
+
+        #modify {
+            margin-bottom: 4px;
+        }
+
+        #settings hr {
+            margin-top: 8px;
+            margin-bottom: 8px;
+        }
+
+        #focus-indicator {
+            margin-bottom: 6px;
+            text-align: center;
+            display: none;
+        }
+
+        #focus-confirm {
+            margin-bottom: 6px;
+            display: none;
+        }
+
+        .focus-dialog {
+            border: 1px solid #f0ad4e;
+            border-radius: 4px;
+            background-color: #fff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+        }
+
+        .focus-dialog-header {
+            background-color: #fcf8e3;
+            border-bottom: 1px solid #fbeed5;
+            color: #8a6d3b;
+            padding: 8px 10px;
+            font-size: 13px;
+            line-height: 18px;
+        }
+
+        .focus-dialog-header i {
+            margin-right: 4px;
+            vertical-align: text-top;
+        }
+
+        .focus-dialog-body {
+            padding: 10px;
+            font-size: 12.5px;
+            line-height: 18px;
+            color: #333;
+        }
+
+        .focus-dialog-body p {
+            margin: 0;
+        }
+
+        .focus-dialog-footer {
+            background-color: #f5f5f5;
+            border-top: 1px solid #e5e5e5;
+            padding: 8px 10px;
+            text-align: right;
+        }
+
+        .focus-dialog-footer .btn+.btn {
+            margin-left: 6px;
+        }
+    </style>
 
 </head>
 
 
 <body>
-<div class="container-fluid">
+    <div class="container-fluid">
 
-    <div id="display" class="row-fluid">
-        <div class="span12">
-            <div class="progress progress-striped active progress-success progress-large">
-                <div class="bar" id="bar" style="width: 100%;"></div>
-            </div>
-        </div>
-    </div>
-
-    <div id="focus-indicator" class="row-fluid">
-        <div class="span12">
-            <span class="label label-warning"><i class="icon-lock icon-white"></i> Modo Foco ativo</span>
-        </div>
-    </div>
-
-    <div id="modify" class="row-fluid">
-        <div class="span12">
-            <button id="cancel" class="offset1 btn btn-danger"><i class="icon-stop icon-white"></i></button>
-            <button id="resume" class="offset1 btn btn-success"><i class="icon-play icon-white"></i></button>
-            <button id="pause" class="offset1 btn btn-warning"><i class="icon-pause icon-white"></i></button>
-            <button id="restart" class="offset1 btn"><i class="icon-repeat"></i></button>
-        </div>
-    </div>
-
-    <div id="focus-confirm" class="row-fluid" role="dialog" aria-modal="true" aria-labelledby="focus-confirm-title" aria-describedby="focus-confirm-message">
-        <div class="span12">
-            <div class="focus-dialog">
-                <div class="focus-dialog-header">
-                    <i class="icon-warning-sign"></i>
-                    <strong id="focus-confirm-title">Alerta Anti Procrastinação</strong>
-                </div>
-                <div class="focus-dialog-body">
-                    <p id="focus-confirm-message">Tem certeza que deseja pausar? A motivação é de fato urgente / inadiável?</p>
-                </div>
-                <div class="focus-dialog-footer">
-                    <button type="button" id="focus-confirm-cancel" class="btn btn-success btn-small">Continuar</button>
-                    <button type="button" id="focus-confirm-pause" class="btn btn-warning btn-small">Pausar</button>
+        <div id="display" class="row-fluid">
+            <div class="span12">
+                <div id="progress" class="progress progress-striped active progress-success progress-large">
+                    <div class="bar" id="bar" style="width: 100%;"></div>
                 </div>
             </div>
         </div>
-    </div>
 
-    <div id="settings" class="row-fluid">
-        <div class="span12">
-            <form class="well" name="choices">
-                <div class="radio">
-                    <input id="r0" type="radio" name="radio" value="0" checked="checked">
-                    <label for="r0"><span id="s0">1</span>&nbsp;min</label>
-                </div>
-
-                <div class="radio">
-                    <input id="r1" type="radio" name="radio" value="1">
-                    <label for="r1"><span id="s1">5</span>&nbsp;min</label>
-                </div>
-
-                <div class="radio">
-                    <input id="r2" type="radio" name="radio" value="2">
-                    <label for="r2"><span id="s2">10</span>&nbsp;min</label>
-                </div>
-
-                <div class="radio">
-                    <input id="r3" type="radio" name="radio" value="3">
-                    <label for="r3"><span id="s3">30</span>&nbsp;min</label>
-                </div>
-
-                <hr />
-
-                <div id="stopwatch" class="radio">
-                    <input id="chk-stopwatch" type="radio" name="radio">
-                    <label for="chk-stopwatch"><span>Stopwatch</span></label>
-                </div>
-
-                <hr />
-
-                <div id="focus-mode" class="checkbox">
-                    <input id="chk-focus-mode" type="checkbox">
-                    <label for="chk-focus-mode"><span>Modo Foco</span></label>
-                </div>
-
-                <div>&nbsp;</div>
-
-                <button type="button" id="start" class="btn btn-success"><i class="icon-play icon-white"></i></button>
-                <div id="swapper" style="float: right"><a href="#" id="wrench" class="btn"><i class="icon-wrench"></i></a></div>
-            </form>
+        <div id="focus-indicator" class="row-fluid">
+            <div class="span12">
+                <span class="label label-warning"><i class="icon-lock icon-white"></i> Modo Foco ativo</span>
+            </div>
         </div>
-    </div>
 
-</div>
+        <div id="modify" class="row-fluid">
+            <div class="span12">
+                <button id="cancel" class="offset1 btn btn-danger"><i class="icon-stop icon-white"></i></button>
+                <button id="resume" class="offset1 btn btn-success"><i class="icon-play icon-white"></i></button>
+                <button id="pause" class="offset1 btn btn-warning"><i class="icon-pause icon-white"></i></button>
+                <button id="restart" class="offset1 btn"><i class="icon-repeat"></i></button>
+            </div>
+        </div>
+
+        <div id="focus-confirm" class="row-fluid" role="dialog" aria-modal="true" aria-labelledby="focus-confirm-title"
+            aria-describedby="focus-confirm-message">
+            <div class="span12">
+                <div class="focus-dialog">
+                    <div class="focus-dialog-header">
+                        <i class="icon-warning-sign"></i>
+                        <strong id="focus-confirm-title">Alerta Anti Procrastinação</strong>
+                    </div>
+                    <div class="focus-dialog-body">
+                        <p id="focus-confirm-message">Tem certeza que deseja pausar? A motivação é de fato urgente /
+                            inadiável?</p>
+                    </div>
+                    <div class="focus-dialog-footer">
+                        <button type="button" id="focus-confirm-pause" class="btn btn-warning btn-small">Pausar</button>
+                        <button type="button" id="focus-confirm-cancel"
+                            class="btn btn-secondary btn-small">Cancelar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="settings" class="row-fluid">
+            <div class="span12">
+                <form class="well" name="choices">
+                    <div class="radio">
+                        <input id="r0" type="radio" name="radio" value="0" checked="checked">
+                        <label for="r0"><span id="s0">1</span>&nbsp;min</label>
+                    </div>
+
+                    <div class="radio">
+                        <input id="r1" type="radio" name="radio" value="1">
+                        <label for="r1"><span id="s1">5</span>&nbsp;min</label>
+                    </div>
+
+                    <div class="radio">
+                        <input id="r2" type="radio" name="radio" value="2">
+                        <label for="r2"><span id="s2">10</span>&nbsp;min</label>
+                    </div>
+
+                    <div class="radio">
+                        <input id="r3" type="radio" name="radio" value="3">
+                        <label for="r3"><span id="s3">30</span>&nbsp;min</label>
+                    </div>
+
+                    <hr />
+
+                    <div id="stopwatch" class="radio">
+                        <input id="chk-stopwatch" type="radio" name="radio">
+                        <label for="chk-stopwatch"><span>Stopwatch</span></label>
+                    </div>
+
+                    <hr />
+
+                    <div id="focus-mode" class="checkbox">
+                        <input id="chk-focus-mode" type="checkbox">
+                        <label for="chk-focus-mode"><span>Modo Foco</span></label>
+                    </div>
+
+                    <div>&nbsp;</div>
+
+                    <button type="button" id="start" class="btn btn-success"><i
+                            class="icon-play icon-white"></i></button>
+                    <div id="swapper" style="float: right"><a href="#" id="wrench" class="btn"><i
+                                class="icon-wrench"></i></a></div>
+                </form>
+            </div>
+        </div>
+
+    </div>
 </body>
+
 </html>

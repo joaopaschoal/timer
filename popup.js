@@ -56,6 +56,11 @@ async function load()
     {
         showInline("resume");
         hide("pause");
+        setProgressPaused(true);
+    }
+    else
+    {
+        setProgressPaused(false);
     }
 
     // loads custom times if they exist
@@ -108,6 +113,22 @@ function updateFocusIndicator()
         show("focus-indicator");
     else
         hide("focus-indicator");
+}
+
+function setProgressPaused(paused)
+{
+    var progress = document.getElementById("progress");
+    if (!progress) return;
+    if (paused)
+    {
+        progress.classList.remove("progress-success", "active");
+        progress.classList.add("progress-warning");
+    }
+    else
+    {
+        progress.classList.remove("progress-warning");
+        progress.classList.add("progress-success", "active");
+    }
 }
 
 function getChoice()
@@ -204,6 +225,7 @@ async function setTimer()
         hide("focus-confirm");
         hide("resume");
         showInline("pause");
+        setProgressPaused(false);
         show("modify");
         show("display");
         updateFocusIndicator();
@@ -279,6 +301,7 @@ function executePause()
     show("modify");
     hide("pause");
     showInline("resume");
+    setProgressPaused(true);
     callBg({action: 'pause'});
     clearTimeout(refreshDisplayTimeout);
 }
@@ -332,6 +355,7 @@ function resumeTimer()
     hide("focus-confirm");
     hide("resume");
     showInline("pause");
+    setProgressPaused(false);
     refreshDisplay();
     callBg({action: 'resume'});
 }
@@ -341,6 +365,7 @@ function restartTimer()
     hide("focus-confirm");
     hide("resume");
     showInline("pause");
+    setProgressPaused(false);
     refreshDisplay();
     callBg({action: 'restart'});
 }
@@ -349,6 +374,7 @@ function cancel()
 {
     clearTimeout(refreshDisplayTimeout);
     callBg({action: 'turnOff'});
+    setProgressPaused(false);
     hide("focus-confirm");
     hide("focus-indicator");
     hide("display");
